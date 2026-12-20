@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Fixed Gear 3D</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #0f172a; font-family: system-ui, sans-serif; }
+    #hud { position: fixed; top: 12px; left: 12px; color: #f8fafc; background: rgba(15,23,42,0.7); padding: 8px 12px; border-radius: 10px; font-size: 13px; z-index: 10; }
+    .controls { position: fixed; bottom: 18px; left: 0; right: 0; display: flex; justify-content: space-between; padding: 0 18px; z-index: 10; pointer-events: none; }
+    .group { display: flex; gap: 10px; pointer-events: auto; }
+    button { width: 64px; height: 64px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.25); background: rgba(30,41,59,0.85); color: #fff; font-weight: 700; font-size: 14px; }
+    button:active { transform: scale(0.95); background: #2563eb; }
+  </style>
+</head>
+<body>
+  <div id="hud">Speed: <span id="spd">0</span> km/h</div>
+  <div class="controls">
+    <div class="group">
+      <button id="leftBtn">L</button>
+      <button id="rightBtn">R</button>
+    </div>
+    <div class="group">
+      <button id="skidBtn">SKID</button>
+      <button id="pedalBtn">GO</button>
+    </div>
+  </div>
+  <script type="module">
+    import * as THREE from 'https://unpkg.com/three@0.165.0/build/three.module.js';
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x93c5fd);
+    scene.fog = new THREE.Fog(0x93c5fd, 35, 140);
+
+    const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 220);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(innerWidth, innerHeight);
+    document.body.appendChild(renderer.domElement);
+
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1.1));
+    const dir = new THREE.DirectionalLight(0xffffff, 1.2);
+    dir.position.set(15, 25, 10);
+    scene.add(dir);
+
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(18, 260), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+    road.rotation.x = -Math.PI / 2;
+    road.position.z = -90;
+    scene.add(road);
+
+    const bike = new THREE.Group();
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0xef4444, metalness: 0.5, roughness: 0.3
